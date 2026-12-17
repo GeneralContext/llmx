@@ -1,0 +1,30 @@
+name: Feature Request
+description: Suggest a new capability, agent harness, sandbox preset, or extension API addition
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem or motivation
+      description: What workflow are you trying to unlock or simplify?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: How should this work in the UI, CLI, or extension interface?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core UI / Terminal
+        - Hosts / Sandboxes / SSH
+        - Coding Agents / Swarm Mailbox
+        - Extension Interface / SDK
+        - Official Extension (Bots, Files, Git, PRs)
+        - Packaging / CLI

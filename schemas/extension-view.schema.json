@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/GeneralContext/llmx/main/schemas/extension-view.schema.json",
+  "title": "LLMx Extension Panel View (stdout JSON)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": ["string", "null"] },
+    "subtitle": { "type": ["string", "null"] },
+    "empty_message": { "type": ["string", "null"] },
+    "header_actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExtensionActionButton" }
+    },
+    "search": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionSearchBar" }]
+    },
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExtensionBlock" }
+    },
+    "toast": { "type": ["string", "null"] },
+    "open_document": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionDocument" }]
+    },
+    "open_chat": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionChatView" }]
+    },
+    "reveal_panel": { "type": "boolean", "default": false },
+    "close_chat": { "type": "boolean", "default": false },
+    "open_action": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionAction" }]
+    }
+  },
+  "$defs": {
+    "AgentCli": {
+      "type": "string",
+      "enum": ["claude", "codex", "antigravity", "grok"]
+    },
+    "BadgeTone": {
+      "type": "string",
+      "enum": ["muted", "accent", "success", "warning", "error"],
+      "default": "muted"
+    },
+    "NoticeTone": {
+      "type": "string",
+      "enum": ["info", "success", "warning", "error"],
+      "default": "info"
+    },
+    "ExtensionIcon": {
+      "type": "string",
+      "enum": [
+        "puzzle",
+        "git",
+        "files",
+        "pull_request",
+        "terminal",
+        "list",
+        "bot",
+        "bot_plus",
+        "search",
+        "refresh"
+      ]
+    },
+    "ExtensionItemIcon": {
+      "type": "string",
+      "enum": ["folder", "folder_open", "file"]
+    },
+    "ExtensionSearchBar": {
+      "type": "object",
+      "required": ["action_id"],
+      "properties": {
+        "action_id": { "type": "string" },
+        "query": { "type": "string", "default": "" },
+        "placeholder": { "type": ["string", "null"] },
+        "params": { "type": ["string", "null"] }
+      }
+    },
+    "ExtensionActionButton": {
+      "type": "object",
+      "required": ["label", "action"],
+      "properties": {
+        "label": { "type": "string" },
+        "icon": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionIcon" }] },
+        "agent_cli": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/AgentCli" }] },
+        "action": { "$ref": "#/$defs/ExtensionAction" },
+        "primary": { "type": "boolean", "default": false }
+      }
+    },
+    "ExtensionFormField": {
+      "type": "object",
+      "required": ["key", "label"],
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["text", "multiline", "select", "file", "target", "agent", "project"],
+          "default": "text"
+        },
+        "default": { "type": "string", "default": "" },
+        "placeholder": { "type": ["string", "null"] },
+        "required": { "type": "boolean", "default": false },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value", "label"],
+            "properties": {
+              "value": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "ExtensionDocument": {
+      "type": "object",
+      "required": ["key", "title", "content"],
+      "properties": {
+        "key": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": ["string", "null"] },
+        "content": { "type": "string" },
+        "diff": { "type": "boolean", "default": false },
+        "line_numbers": { "type": "boolean", "default": false },
+        "highlight_line": { "type": ["integer", "null"], "minimum": 1 },
+        "path": { "type": ["string", "null"] },
+        "reload_action_id": { "type": ["string", "null"] },
+        "reload_params": { "type": ["string", "null"] }
+      }
+    },
+    "ExtensionAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "action_id"],
+          "properties": {
+            "type": { "const": "run" },
+            "action_id": { "type": "string" },
+            "params": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "url"],
+          "properties": {
+            "type": { "const": "open_url" },
+            "url": { "type": "string", "format": "uri" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "text"],
+          "properties": {
+            "type": { "const": "copy_text" },
+            "text": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "text"],
+          "properties": {
+            "type": { "const": "send_to_terminal" },
+            "text": { "type": "string" },
+            "submit": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "required": ["type"],
+              "properties": { "type": { "const": "open_document" } }
+            },
+            { "$ref": "#/$defs/ExtensionDocument" }
+          ]
+        },
+        {
+          "type": "object",
+          "required": ["type", "session_id"],
+          "properties": {
+            "type": { "const": "select_session" },
+            "session_id": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "action_id"],
+          "properties": {
+            "type": { "const": "pick_file" },
+            "action_id": { "type": "string" },
+            "params": { "type": ["string", "null"] },
+            "prompt": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "title", "fields", "action_id"],
+          "properties": {
+            "type": { "const": "prompt_form" },
+            "title": { "type": "string" },
+            "submit_label": { "type": ["string", "null"] },
+            "fields": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExtensionFormField" }
+            },
+            "action_id": { "type": "string" },
+            "params": { "type": ["string", "null"] }
+          }
+        }
+      ]
+    },
+    "ExtensionListItem": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string" },
+        "prefix": { "type": ["string", "null"] },
+        "prefix_tone": { "$ref": "#/$defs/BadgeTone" },
+        "title": { "type": "string" },
+        "subtitle": { "type": ["string", "null"] },
+        "dot_tone": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/BadgeTone" }] },
+        "avatar_path": { "type": ["string", "null"] },
+        "agent_cli": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/AgentCli" }] },
+        "on_avatar_click": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionAction" }] },
+        "badge": { "type": ["string", "null"] },
+        "badge_tone": { "$ref": "#/$defs/BadgeTone" },
+        "pinned": { "type": "boolean", "default": false },
+        "chat_key": { "type": ["string", "null"] },
+        "active": { "type": "boolean", "default": false },
+        "indent": { "type": "integer", "minimum": 0, "default": 0 },
+        "chevron": { "type": ["boolean", "null"] },
+        "icon": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionItemIcon" }] },
+        "dimmed": { "type": "boolean", "default": false },
+        "on_click": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ExtensionAction" }] },
+        "drag_text": { "type": ["string", "null"] },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtensionActionButton" }
+        },
+        "target_id": { "type": ["string", "null"] },
+        "cwd": { "type": ["string", "null"] },
+        "folder_id": { "type": ["string", "null"] }
+      }
+    },
+    "ExtensionBlock": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "items"],
+          "properties": {
+            "type": { "const": "key_values" },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "properties": {
+                  "label": { "type": "string" },
+                  "value": { "type": "string" },
+                  "tone": { "$ref": "#/$defs/BadgeTone" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "title", "items"],
+          "properties": {
+            "type": { "const": "section" },
+            "title": { "type": "string" },
+            "badge": { "type": ["string", "null"] },
+            "items": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExtensionListItem" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "content"],
+          "properties": {
+            "type": { "const": "code" },
+            "title": { "type": ["string", "null"] },
+            "content": { "type": "string" },
+            "diff": { "type": "boolean", "default": false },
+            "line_numbers": { "type": "boolean", "default": false }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "text"],
+          "properties": {
+            "type": { "const": "notice" },
+            "tone": { "$ref": "#/$defs/NoticeTone" },
+            "text": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "ExtensionChatAttachment": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": ["string", "null"] },
+        "is_image": { "type": "boolean", "default": false }
+      }
+    },
+    "ExtensionChatMessage": {
+      "type": "object",
+      "required": ["id", "content"],
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"], "default": "assistant" },
+        "content": { "type": "string" },
+        "timestamp": { "type": ["string", "null"] },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "attachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtensionChatAttachment" }
+        }
+      }
+    },
+    "ExtensionChatView": {
+      "type": "object",
+      "required": ["key", "title", "send_action_id"],
+      "properties": {
+        "key": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": ["string", "null"] },
+        "avatar_path": { "type": ["string", "null"] },
+        "agent_cli": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/AgentCli" }] },
+        "messages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtensionChatMessage" }
+        },
+        "busy": { "type": "boolean", "default": false },
+        "busy_label": { "type": ["string", "null"] },
+        "busy_steps": { "type": "array", "items": { "type": "string" } },
+        "placeholder": { "type": ["string", "null"] },
+        "send_action_id": { "type": "string" },
+        "poll_action_id": { "type": ["string", "null"] },
+        "action_params": { "type": ["string", "null"] },
+        "header_actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtensionActionButton" }
+        },
+        "composer_picker_label": { "type": ["string", "null"] },
+        "composer_picker_actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtensionActionButton" }
+        },
+        "empty_message": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

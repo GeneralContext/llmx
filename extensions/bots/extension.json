@@ -1,0 +1,28 @@
+{
+  "id": "bots",
+  "name": "Bots",
+  "description": "Add persistent bots to LLMx.",
+  "version": "0.1.0",
+  "icon": "bot",
+  "panel": {
+    "title": "Bots",
+    "slot": "sidebar",
+    "mode": "native",
+    "entrypoint": "run.py",
+    "refresh_on_session_change": false
+  },
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Bots: Refresh",
+      "description": "Refresh your bots list"
+    }
+  ],
+  "project_actions": [
+    {
+      "id": "new_bot",
+      "title": "New bot…",
+      "description": "Create a persistent bot assigned to this project"
+    }
+  ]
+}

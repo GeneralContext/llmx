@@ -1,0 +1,49 @@
+name: Extensions CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifests and JSON schemas
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, re
+
+          ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+
+          for schema_path in sorted(glob.glob("schemas/*.json")):
+              with open(schema_path, encoding="utf-8") as fh:
+                  json.load(fh)
+              print(f"ok schema: {schema_path}")
+
+          manifests = sorted(glob.glob("extensions/*/extension.json"))
+          assert manifests, "no extension manifests found"
+          for manifest_path in manifests:
+              ext_dir = os.path.dirname(manifest_path)
+              dir_name = os.path.basename(ext_dir)
+              with open(manifest_path, encoding="utf-8") as fh:
+                  m = json.load(fh)
+              ext_id = m.get("id", "")
+              assert ID_RE.match(ext_id), f"invalid extension id: {ext_id!r}"
+              assert ext_id == dir_name, f"id {ext_id!r} != dir {dir_name!r}"
+              assert m.get("name"), f"missing name in {manifest_path}"
+              panel = m.get("panel") or {}
+              entry = panel.get("entrypoint") or m.get("entrypoint")
+              if entry:
+                  entry_path = os.path.join(ext_dir, entry)
+                  assert os.path.isfile(entry_path), f"missing entrypoint {entry_path}"
+              print(f"ok manifest: {manifest_path} (v{m.get('version', '0.0.0')})")
+          PY
+      - name: Run Bots unit tests
+        run: python3 -B -m unittest discover -s extensions/bots -p 'test_*.py' -v
+      - name: Run Git Changes unit tests
+        run: python3 -B -m unittest discover -s extensions/git-changes -p 'test_*.py' -v

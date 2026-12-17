@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a crash, UI glitch, terminal issue, or extension bug in LLMx
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open LLMx on ...
+        2. Run / click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LLMx version
+      description: Output of `llmx --version`
+      placeholder: "llmx 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Host / Environment
+      options:
+        - This Mac (macOS app)
+        - SSH remote host
+        - Cloud / Sandbox (AWS, Boat, Docker, K8s, etc.)
+        - Linux headless CLI / daemon
+        - Extension (Bots, Files, Git Changes, etc.)
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs or screenshots (optional)
+      description: Attach screenshots or relevant error messages (please scrub secrets/tokens).

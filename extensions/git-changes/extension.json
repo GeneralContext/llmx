@@ -1,0 +1,30 @@
+{
+  "id": "git-changes",
+  "name": "Git",
+  "description": "Branch status, changed files, inline unified diffs, and stage/unstage actions",
+  "version": "0.2.7",
+  "icon": "git",
+  "panel": {
+    "title": "Git",
+    "mode": "native",
+    "entrypoint": "run.py",
+    "refresh_on_session_change": true
+  },
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Git: Refresh Changes",
+      "description": "Reload git status and diffs for the active folder"
+    },
+    {
+      "id": "stage-all",
+      "title": "Git: Stage All Changes",
+      "description": "Stage all modified and untracked files in the active repo"
+    },
+    {
+      "id": "unstage-all",
+      "title": "Git: Unstage All Changes",
+      "description": "Unstage all currently staged files"
+    }
+  ]
+}

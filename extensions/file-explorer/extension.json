@@ -1,0 +1,39 @@
+{
+  "id": "file-explorer",
+  "name": "Files",
+  "description": "Browse project file trees, search files, and inspect source files on local or remote hosts",
+  "version": "0.3.3",
+  "icon": "files",
+  "panel": {
+    "title": "Files",
+    "mode": "native",
+    "entrypoint": "run.py",
+    "refresh_on_session_change": true
+  },
+  "config": [
+    {
+      "key": "show_hidden",
+      "type": "bool",
+      "default": "true",
+      "description": "Show hidden dotfiles and dot-directories in the file tree."
+    },
+    {
+      "key": "allow_outside_workspace",
+      "type": "bool",
+      "default": "true",
+      "description": "Allow opening absolute, tilde (~), or parent-relative file paths outside the current project directory."
+    }
+  ],
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Files: Refresh File Tree",
+      "description": "Reload the current project file tree"
+    },
+    {
+      "id": "collapse_all",
+      "title": "Files: Collapse All Folders",
+      "description": "Collapse every expanded folder in the file tree"
+    }
+  ]
+}

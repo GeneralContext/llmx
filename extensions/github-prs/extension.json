@@ -1,0 +1,30 @@
+{
+  "id": "github-prs",
+  "name": "PRs",
+  "description": "Current branch pull request, CI check statuses, and open PRs via GitHub CLI",
+  "version": "0.2.6",
+  "icon": "pull_request",
+  "panel": {
+    "title": "PRs",
+    "mode": "native",
+    "entrypoint": "run.py",
+    "refresh_on_session_change": true
+  },
+  "config": [
+    {
+      "key": "limit",
+      "type": "int",
+      "default": "15",
+      "min": 1,
+      "max": 100,
+      "description": "Maximum number of open pull requests to fetch."
+    }
+  ],
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "GitHub: Refresh PRs & CI",
+      "description": "Reload pull requests and CI checks via gh"
+    }
+  ]
+}

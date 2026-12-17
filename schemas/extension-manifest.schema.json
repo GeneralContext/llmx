@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/GeneralContext/llmx/main/schemas/extension-manifest.schema.json",
+  "title": "LLMx Extension Manifest (extension.json)",
+  "type": "object",
+  "required": ["id", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Unique extension identifier matching its directory name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable display name."
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Concise one-line description."
+    },
+    "version": {
+      "type": "string",
+      "default": "",
+      "description": "Semantic version string (e.g. 0.1.0)."
+    },
+    "icon": {
+      "$ref": "#/$defs/ExtensionIcon"
+    },
+    "entrypoint": {
+      "type": "string",
+      "description": "Relative executable/script path for headless CLI plugins (llmx <id> [args...])."
+    },
+    "panel": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "slot": {
+          "type": "string",
+          "enum": ["right_drawer", "sidebar"],
+          "default": "right_drawer"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["native", "terminal"],
+          "default": "native"
+        },
+        "entrypoint": {
+          "type": "string",
+          "description": "Relative executable/script path inside the extension directory (required when mode is native)."
+        },
+        "command": {
+          "type": "string",
+          "description": "Interactive shell command executed in the active (target, cwd) (required when mode is terminal)."
+        },
+        "refresh_on_session_change": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExtensionCommandSpec" },
+      "default": []
+    },
+    "project_actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExtensionCommandSpec" },
+      "default": []
+    },
+    "config": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExtensionConfigParam" },
+      "default": []
+    }
+  },
+  "$defs": {
+    "ExtensionIcon": {
+      "type": "string",
+      "enum": [
+        "puzzle",
+        "git",
+        "files",
+        "pull_request",
+        "terminal",
+        "list",
+        "bot",
+        "bot_plus",
+        "search",
+        "refresh"
+      ],
+      "default": "puzzle"
+    },
+    "ExtensionCommandSpec": {
+      "type": "object",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      }
+    },
+    "ExtensionConfigParam": {
+      "type": "object",
+      "required": ["key", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["bool", "int", "string", "enum"]
+        },
+        "default": { "type": "string" },
+        "description": { "type": "string", "default": "" },
+        "options": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "protected": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

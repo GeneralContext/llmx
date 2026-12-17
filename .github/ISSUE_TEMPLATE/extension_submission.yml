@@ -1,0 +1,27 @@
+name: Extension Submission
+description: Propose a new community extension or marketplace listing for LLMx
+title: "[Extension]: "
+labels: ["extension"]
+body:
+  - type: input
+    id: ext_id
+    attributes:
+      label: Extension ID
+      description: Lowercase ASCII letters, digits, '-' or '_' (e.g. `linear-issues`).
+      placeholder: "my-extension"
+    validations:
+      required: true
+  - type: input
+    id: repo_url
+    attributes:
+      label: Repository URL
+      placeholder: "https://github.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What does this extension do?
+      description: Describe the panel/chat/CLI commands it contributes and any external dependencies.
+    validations:
+      required: true
