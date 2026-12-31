@@ -1,4 +1,4 @@
-# LLMx
+# <img src="assets/llmx.svg" width="44" height="44" align="absmiddle" alt=""> LLMx
 
 **LLMx** is a fast, minimalist native **Agentic Swarm Development Environment (ASDE)** for running coding agents and real terminals across This Mac, SSH hosts, and sandboxes.
 
